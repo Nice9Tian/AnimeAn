@@ -12,7 +12,7 @@
 | `algorithm/core/environment.h` | 环境变量的读写、路径列表的分隔符（`;` 或 `:`） | 同上两个文件 | 同上 |
 | `backend/platform/sockets.*` | 127.0.0.1 上的 TCP：监听、接受、收发、轮询、休眠 | Winsock | POSIX 套接字 |
 | `backend/platform/process.*` | 进程级的系统设置（退出省电节流） | `SetProcessInformation` | 空实现 |
-| `backend/board/textglyphs.h` | 界面字体的字形轮廓和度量 | `textglyphs_gdi.cpp`（GDI） | `textglyphs_freetype.cpp`（Fontconfig 找字体，FreeType 取轮廓） |
+| `backend/board/textglyphs.h` | 界面字体的字形轮廓和度量 | `textglyphs_gdi.cpp`（BMP 常用界面字走 GDI，缺失字与 `> U+FFFF` 字符走 DirectWrite 系统字体回退与轮廓提取） | `textglyphs_freetype.cpp`（Fontconfig 按偏好与系统回退找可缩放轮廓字体，FreeType 取轮廓） |
 | `pythonbind/python_environment.*` | 嵌入解释器的 `PYTHONHOME`、`PYTHONPATH` 和 `PATH` | 运行时目录和 `DLLs` 进 `PATH` | 运行时的 `bin` 进 `PATH` |
 | `src-tauri/src/lib.rs` 里的 `#[cfg(windows)]` / `#[cfg(not(windows))]` | 后端随外壳退出、后端退出的监视、对话框的模态、菜单挖洞 | 作业对象、进程句柄、窗口句柄与窗口区域 | `prctl`、轮询子进程；模态和挖洞没有实现（见下） |
 | `build_scripts/backend_env.mjs` | Node 脚本启动后端时的环境、程序文件名（带不带 `.exe`） | MinGW 运行库和 Python 的目录进 `PATH` | 只加程序自己的目录 |
@@ -29,7 +29,7 @@
 | 文本模式写文件 | `\n` 写成 `\r\n` | 原样 |
 | 文本模式读文件 | `\r\n` 读成 `\n` | 一样，Windows 写的文件读出来相同 |
 | 隐藏的目录项 | 文件属性 | 名字以点开头 |
-| 界面字体（画板上的文字） | Segoe UI、Microsoft YaHei UI、Yu Gothic UI，按这个顺序找有这个字的 | 同样按顺序找有这个字的，每种 Windows 字体后面跟着它的替身：Segoe UI、Noto Sans、DejaVu Sans、Microsoft YaHei UI、Noto Sans CJK SC、Yu Gothic UI、Noto Sans CJK JP，最后是系统的 sans-serif；没装的跳过 |
+| 界面字体（画板上的文字） | 先按顺序查 Segoe UI、Microsoft YaHei UI、Yu Gothic UI（BMP 走 GDI 快速路径）；缺失字或 `> U+FFFF` 字符交 DirectWrite `IDWriteFontFallback` 走系统字体回退（颜色字体无单色轮廓时再依次查 Segoe UI Symbol、Segoe UI Emoji、SimSun-ExtB、MingLiU-ExtB），仍无字形时画首字体的 `.notdef` 方框 | 先按顺序查 Segoe UI、Noto Sans、DejaVu Sans、Microsoft YaHei UI、Noto Sans CJK SC、Yu Gothic UI、Noto Sans CJK JP 及系统 sans-serif（没装的跳过）；仍缺字时向 Fontconfig 请求含该码位的可缩放轮廓字体，仍无字形时画首字体的 `.notdef` 方框 |
 | 定时器和轮询的粒度 | 约 15.6 ms | 毫秒级 |
 | 监听套接字的 `SO_REUSEADDR` | 不开（在 Windows 上它允许两个进程同时监听一个端口） | 开：监听的进程退出后端口马上能再用，固定端口的后端重启不用等 |
 | 向已断开的连接发送 | 返回错误 | 用 `MSG_NOSIGNAL` 发送，同样返回错误而不是收到 `SIGPIPE` |

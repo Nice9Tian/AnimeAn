@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <cstring>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 namespace AnimeCore {
@@ -42,6 +43,11 @@ struct FontFile {
         return faceIndex == other.faceIndex && path == other.path;
     }
 };
+
+bool isValidUnicodeScalar(std::uint32_t codepoint) noexcept
+{
+    return codepoint <= 0x10FFFFu && !(codepoint >= 0xD800u && codepoint <= 0xDFFFu);
+}
 
 // A font carries its family name in several languages; any of them counts.
 bool hasFamilyName(FcPattern *font, const char *family)
@@ -177,8 +183,8 @@ Path outlineToPath(FT_Outline *outline)
     return sink.path;
 }
 
-// The FreeType library and one face per interface font, opened on first use
-// and kept for the life of the program.
+// The FreeType library, the preferred interface faces, and any on-demand
+// Fontconfig fallback faces opened for codepoints missing from the preferred set.
 class FreeTypeFonts
 {
 public:
@@ -190,6 +196,44 @@ public:
 
     const std::vector<FT_Face> &faces() const noexcept { return m_faces; }
 
+    // The first face that has this character (searching preferred interface
+    // faces, cached fallback faces, then Fontconfig system fallback); the
+    // primary face with glyph index 0 (.notdef) when none has or when the
+    // codepoint is not a valid Unicode scalar.
+    FT_Face faceForCodepoint(std::uint32_t codepoint, FT_UInt *glyphIndex)
+    {
+        if (m_faces.empty()) {
+            *glyphIndex = 0;
+            return nullptr;
+        }
+        if (!isValidUnicodeScalar(codepoint)) {
+            *glyphIndex = 0;
+            return m_faces.front();
+        }
+
+        for (FT_Face face : m_faces) {
+            const FT_UInt index = FT_Get_Char_Index(face, codepoint);
+            if (index != 0) {
+                *glyphIndex = index;
+                return face;
+            }
+        }
+
+        if (m_missingCodepoints.find(codepoint) != m_missingCodepoints.end()) {
+            *glyphIndex = 0;
+            return m_faces.front();
+        }
+
+        FT_Face fallback = findFallbackFace(codepoint, glyphIndex);
+        if (fallback) {
+            return fallback;
+        }
+
+        m_missingCodepoints.insert(codepoint);
+        *glyphIndex = 0;
+        return m_faces.front();
+    }
+
 private:
     FreeTypeFonts()
     {
@@ -198,6 +242,7 @@ private:
             return;
         }
         for (const FontFile &file : interfaceFontFiles()) {
+            m_triedFiles.push_back(file);
             FT_Face face = nullptr;
             if (FT_New_Face(m_library, file.path.c_str(), file.faceIndex, &face) != 0) {
                 continue;
@@ -220,24 +265,107 @@ private:
         }
     }
 
+    bool hasTriedFile(const FontFile &file) const noexcept
+    {
+        for (const FontFile &have : m_triedFiles) {
+            if (have == file) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    FT_Face findFallbackFace(std::uint32_t codepoint, FT_UInt *glyphIndex)
+    {
+        if (!m_library) {
+            return nullptr;
+        }
+
+        FcCharSet *charset = FcCharSetCreate();
+        if (!charset) {
+            return nullptr;
+        }
+        FcCharSetAddChar(charset, static_cast<FcChar32>(codepoint));
+
+        FcPattern *pattern = FcPatternCreate();
+        if (!pattern) {
+            FcCharSetDestroy(charset);
+            return nullptr;
+        }
+        FcPatternAddCharSet(pattern, FC_CHARSET, charset);
+        FcPatternAddInteger(pattern, FC_WEIGHT, FC_WEIGHT_REGULAR);
+        FcPatternAddInteger(pattern, FC_SLANT, FC_SLANT_ROMAN);
+        FcPatternAddBool(pattern, FC_OUTLINE, FcTrue);
+        FcPatternAddBool(pattern, FC_SCALABLE, FcTrue);
+        FcConfigSubstitute(nullptr, pattern, FcMatchPattern);
+        FcDefaultSubstitute(pattern);
+
+        FcResult result = FcResultNoMatch;
+        FcFontSet *fontSet = FcFontSort(nullptr, pattern, FcFalse, nullptr, &result);
+        FcPatternDestroy(pattern);
+        FcCharSetDestroy(charset);
+        if (!fontSet) {
+            return nullptr;
+        }
+
+        FT_Face found = nullptr;
+        for (int i = 0; i < fontSet->nfont; ++i) {
+            FcPattern *candidate = fontSet->fonts[i];
+            FcBool isOutline = FcFalse;
+            if (FcPatternGetBool(candidate, FC_OUTLINE, 0, &isOutline) != FcResultMatch || !isOutline) {
+                continue;
+            }
+            FcCharSet *candidateCharset = nullptr;
+            if (FcPatternGetCharSet(candidate, FC_CHARSET, 0, &candidateCharset) != FcResultMatch
+                || !candidateCharset
+                || !FcCharSetHasChar(candidateCharset, static_cast<FcChar32>(codepoint))) {
+                continue;
+            }
+            FcChar8 *filePath = nullptr;
+            if (FcPatternGetString(candidate, FC_FILE, 0, &filePath) != FcResultMatch || !filePath) {
+                continue;
+            }
+            int faceIndex = 0;
+            FcPatternGetInteger(candidate, FC_INDEX, 0, &faceIndex);
+
+            FontFile file{reinterpret_cast<const char *>(filePath), faceIndex};
+            if (hasTriedFile(file)) {
+                continue;
+            }
+
+            FT_Face face = nullptr;
+            if (FT_New_Face(m_library, file.path.c_str(), file.faceIndex, &face) != 0) {
+                m_triedFiles.push_back(file);
+                continue;
+            }
+            if (!FT_IS_SCALABLE(face)) {
+                FT_Done_Face(face);
+                m_triedFiles.push_back(file);
+                continue;
+            }
+
+            const FT_UInt index = FT_Get_Char_Index(face, codepoint);
+            if (index == 0) {
+                FT_Done_Face(face);
+                continue;
+            }
+
+            m_triedFiles.push_back(file);
+            m_faces.push_back(face);
+            *glyphIndex = index;
+            found = face;
+            break;
+        }
+
+        FcFontSetDestroy(fontSet);
+        return found;
+    }
+
     FT_Library m_library = nullptr;
     std::vector<FT_Face> m_faces;
+    std::vector<FontFile> m_triedFiles;
+    std::unordered_set<std::uint32_t> m_missingCodepoints;
 };
-
-// The first face that has this character; the first face (whose glyph 0 is the
-// "missing" box) when none has.
-FT_Face faceForCodepoint(const std::vector<FT_Face> &faces, std::uint32_t codepoint, FT_UInt *glyphIndex)
-{
-    for (FT_Face face : faces) {
-        const FT_UInt index = FT_Get_Char_Index(face, codepoint);
-        if (index != 0) {
-            *glyphIndex = index;
-            return face;
-        }
-    }
-    *glyphIndex = 0;
-    return faces.front();
-}
 
 } // namespace
 
@@ -262,14 +390,15 @@ TextMetrics metrics(int pixelSize)
 Glyph glyph(int pixelSize, std::uint32_t codepoint)
 {
     Glyph built;
-    const std::vector<FT_Face> &faces = FreeTypeFonts::instance().faces();
-    if (faces.empty()) {
+    FreeTypeFonts &fonts = FreeTypeFonts::instance();
+    if (fonts.faces().empty()) {
         return built;
     }
 
     FT_UInt glyphIndex = 0;
-    const FT_Face face = faceForCodepoint(faces, codepoint, &glyphIndex);
-    if (FT_Set_Pixel_Sizes(face, 0, static_cast<FT_UInt>(pixelSize)) != 0
+    const FT_Face face = fonts.faceForCodepoint(codepoint, &glyphIndex);
+    if (!face
+        || FT_Set_Pixel_Sizes(face, 0, static_cast<FT_UInt>(pixelSize)) != 0
         || FT_Load_Glyph(face, glyphIndex, FT_LOAD_NO_HINTING | FT_LOAD_NO_BITMAP) != 0) {
         return built;
     }
