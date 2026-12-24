@@ -7,11 +7,11 @@ endif()
 add_subdirectory(platform)
 add_subdirectory(net)
 
-# Text outlines come from the system's fonts: GDI on Windows, FreeType with
-# Fontconfig elsewhere (board/textglyphs.h).
+# Text outlines come from the system's fonts: GDI with DirectWrite fallback on
+# Windows, FreeType with Fontconfig elsewhere (board/textglyphs.h).
 if(WIN32)
     set(ANIMEAN_TEXT_GLYPH_SOURCE board/textglyphs_gdi.cpp)
-    set(ANIMEAN_TEXT_GLYPH_LIBRARIES gdi32)
+    set(ANIMEAN_TEXT_GLYPH_LIBRARIES gdi32 dwrite)
 else()
     find_package(Freetype REQUIRED)
     find_package(Fontconfig REQUIRED)
