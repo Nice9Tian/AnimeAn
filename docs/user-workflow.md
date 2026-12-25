@@ -2,7 +2,7 @@
 
 用户从拿到程序到日常使用，主线是下面这几步。每一步写用户看到什么、做什么，不写怎么实现；实现见 `architecture.md`。每个工具的详细用法各有一页，在 `tools_user_workflow/`（索引在它的 README），本文只写主线，工具页与本文同为一级。界面文案以英文为主（菜单、按钮），本文照抄界面写法。
 
-> 状态：2026-09-28 用户拍板（一级，含 `tools_user_workflow/` 当时的十三页）。2026-11-02 用户授权加入 Free Out Line、Choice Line、Deform 三页。
+> 状态：2026-09-28 用户拍板（一级，含 `tools_user_workflow/` 当时的十三页）。2026-11-02 用户授权加入 Free Out Line、Choice Line、Deform 三页；Curve、Round Corner 两页随 #100 补入。
 
 ## 1. 拿到程序与首次启动
 
@@ -30,6 +30,8 @@ Painting 组一排图标，选中后 Options 面板换成该工具的选项。�
 | **Fill** | 封闭区域里点一下填色；自动建跟随线稿的填充层 | `tools_user_workflow/fill.md` |
 | **Transfer** | 当前层内容的缩放、拉伸、平移、旋转框 | `tools_user_workflow/transfer.md` |
 | **Connect** | 两个端点之间生成一条连接笔画 | `tools_user_workflow/connect.md` |
+| **Curve** | 点击放锚点连成平滑曲线，右键结束，可吸附曲线两端续画、接线或闭合 | `tools_user_workflow/curve.md` |
+| **Round Corner** | 吸附线上的尖角，拉控制线倒成平滑圆角；已倒的圆角可再调 | `tools_user_workflow/round_corner.md` |
 
 **Draw ▸ Draw Setting…** 是画笔的文档级偏好：Stabilizer（和面板上的同一个值）、Simplify、Corner。调色板（已存色块、色轮、HSV、RGB）在 Pen 和 Fill 的 Options 里，色块随文档保存，每个工具记住自己上次的颜色。
 
@@ -39,7 +41,7 @@ Painting 组一排图标，选中后 Options 面板换成该工具的选项。�
 
 - **时间轴**：一条可停靠的窗，标题栏就是播放条。加帧、加保持帧（Hold，沿用上一帧的内容）、复制帧、删帧、给帧命名；Play / Pause / Loop、帧率、当前帧号。停在底边是横条，停在左右是竖条。播放前先把每一帧预渲染，播放中不能编辑，点画布即停。
 - **洋葱皮**：显示前后帧的半透明影子，可以分别开关线、填充、Auto-Mapping 层的内容，以及要不要显示引导线；只在主画板上有效。
-- **Layers**：树形列表，图层组可展开。右键新建 New Line Layer（线稿层）、New Fill Layer（填充层）、New Auto-Mapping Layer（Auto-Mapping 单元，见第 6 步）；勾选框控制可见性；图层锁定：模型里有，现有版本面板上没有开关，只有 Transfer 尊重它（规划：Layers 面板加锁定开关，锁定的层所有工具都不改它）；选中哪一层就画在哪一层。选中的层决定工具：Auto-Mapping 单元里的层把 Tools 的 Mapping 组展开；跟随线稿的填充层锁掉 Pen / Eraser / Connect / Transfer，只留 Arrow 和 Fill。
+- **Layers**：树形列表，图层组可展开。右键新建 New Line Layer（线稿层）、New Fill Layer（填充层）、New Auto-Mapping Layer（Auto-Mapping 单元，见第 6 步）；勾选框控制可见性；图层锁定：模型里有，现有版本面板上没有开关，只有 Transfer、Curve、Round Corner 尊重它（规划：Layers 面板加锁定开关，锁定的层所有工具都不改它）；选中哪一层就画在哪一层。选中的层决定工具：Auto-Mapping 单元里的层把 Tools 的 Mapping 组展开；跟随线稿的填充层锁掉 Pen / Eraser / Connect / Transfer / Curve / Round Corner，只留 Arrow 和 Fill；独立填充层锁掉 Connect / Curve / Round Corner。
 - **Assets**：一个图层在各帧引用的绘图资产；一般不用直接操作。
 - **Auto Mapping 跟着帧走**：单元的输出落在有单元格的帧上。现有版本一个单元的主画板轴线在所有帧上是同一组；规划是轴线可逐帧调整，让花纹跟着每一帧的线稿动。
 - **History**：列出当前画板的每一步操作，当前状态高亮；点任意一行跳到那个状态。**Edit ▸ Undo / Redo**（Ctrl+Z、Ctrl+Y）按两块板合起来的时间顺序撤销；撤到另一块板上的操作时会自动切到那块板。
@@ -100,7 +102,7 @@ Mapping 组的按钮：**H Center Line**、**V Center Line**、**Mapping Area**�
 
 ## 11. 各工具的详细用法
 
-每个工具一页，固定四节（在哪、怎么用、会看到什么、边界），索引在 `tools_user_workflow/README.md`。Painting 组：`arrow`、`pen`、`eraser`、`fill`、`transfer`、`connect`；Mapping 组：`center_line`、`mapping_area`、`additional_line`、`free_out_line`、`choice_line`、`deform_line`、`auto_mapping`；Auto Mapping 菜单：`horizon_line`、`to_3d`。
+每个工具一页，固定四节（在哪、怎么用、会看到什么、边界），索引在 `tools_user_workflow/README.md`。Painting 组：`arrow`、`pen`、`eraser`、`fill`、`transfer`、`connect`、`curve`、`round_corner`；Mapping 组：`center_line`、`mapping_area`、`additional_line`、`free_out_line`、`choice_line`、`deform_line`、`auto_mapping`；Auto Mapping 菜单：`horizon_line`、`to_3d`。
 
 ## 待核
 

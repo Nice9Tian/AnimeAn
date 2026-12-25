@@ -1,6 +1,6 @@
 # 线条与圆角工具
 
-2026-11-02 起。状态：已接进软件（2026-11-03），一级、二级文字待用户拍板。issue #100。
+2026-11-02 起。状态：已接进软件（2026-11-03），一级（`../../user-workflow.md`、`../../tools_user_workflow/README.md`、`../../tools_user_workflow/curve.md`、`../../tools_user_workflow/round_corner.md`）与二级（`../../product_features.md`）正式措辞已随 #100 定稿。issue #100。
 
 ## 目标
 
@@ -81,7 +81,7 @@
 
 ## 接进软件（2026-11-03）
 
-用户 2026-11-03 要求把两个工具接进软件、加进 Tools 面板。一级工具页和二级承诺按规则由 Agent 起草，标「草稿待拍板」：`../../tools_user_workflow/curve.md`、`../../tools_user_workflow/round_corner.md`、`../../product_features.md`「绘画工具」两条、「图层决定工具」（工具锁定）一条和「图层锁定」一条。机制（三级）写进 `../../mechanism/painting_tools.md` 和 `../../mechanism/hook_events.md`。
+用户 2026-11-03 要求把两个工具接进软件、加进 Tools 面板。一级主线与工具页（`../../user-workflow.md`、`../../tools_user_workflow/README.md`、`../../tools_user_workflow/curve.md`、`../../tools_user_workflow/round_corner.md`）和二级承诺（`../../product_features.md`「绘画工具」两条、「图层决定工具」与「图层锁定」两条）初版由 Agent 起草，随后随 #100 定稿。机制（三级）写进 `../../mechanism/painting_tools.md` 和 `../../mechanism/hook_events.md`。
 
 **C++ 补的基础函数**（`openglwidget.cpp`，不含工具名）：脚本工具武装时也收 `hover`（带修饰键）；右键按下发 `context`（拖动中带拖动的 id）；光标离开画板发 `leave`。原来只有 Connect 和 Transfer 收 hover，右键在 C++ 里直接丢掉。
 
