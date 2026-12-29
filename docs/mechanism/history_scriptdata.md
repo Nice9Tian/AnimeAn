@@ -1,6 +1,6 @@
 # 历史与 scriptData（history_scriptdata）
 
-三级机制。从属于 `../architecture.md`，与它冲突时以它为准。代码：`algorithm/scenehistory.*`、`openglwidget.cpp`（`commitHistory` / `goToHistory` / `resetHistory`）、`backend/business/animeanbusiness.cpp` 与 `backend/session/backendsession.cpp`（全局排序、跨板撤销的界面切换）、`pyfile/script_store.py`。2026-09-28 从架构文档下沉。
+底层机制说明。架构边界见 `../architecture.md`。代码：`algorithm/scenehistory.*`、`openglwidget.cpp`（`commitHistory` / `goToHistory` / `resetHistory`）、`backend/business/animeanbusiness.cpp` 与 `backend/session/backendsession.cpp`（全局排序、跨板撤销的界面切换）、`pyfile/script_store.py`。
 
 ## 快照式历史
 

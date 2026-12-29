@@ -1,6 +1,6 @@
 # algorithm/core
 
-三级机制。不依赖 Qt 的基础类型，命名空间 `AnimeCore`。计算层（`algorithm/`、`projectio.*`、`clipreader.*`）、画板（`openglwidget.*`、`backend/board/`）与后端会话（`backend/business/`、`backend/session/`）全部建在这一层上。
+不依赖 Qt 的基础类型，命名空间 `AnimeCore`。计算层（`algorithm/`、`projectio.*`、`clipreader.*`）、画板（`openglwidget.*`、`backend/board/`）与后端会话（`backend/business/`、`backend/session/`）全部建在这一层上。
 
 ## 规则
 

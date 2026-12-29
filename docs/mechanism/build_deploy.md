@@ -1,6 +1,6 @@
 # 构建、测试与部署（build_deploy）
 
-三级机制。从属于 `../architecture.md`，与它冲突时以它为准。代码：`CMakeLists.txt`、`backend/CMakeLists.txt`、`algorithm/core/CMakeLists.txt`、`build_scripts/agent_build.ps1`、`build_scripts/package_tauri.ps1`、`build_scripts/toolchain_location.ps1`、`build_scripts/backend_env.mjs`、`sync_pyfiles.ps1`、`setup_python_pybind11.bat`、`pyfile/pydeps.py`、`pywheels/`；Linux 上是 `build_scripts/linux_setup.sh`、`build_scripts/linux_build.sh`、`build_scripts/windows_cross_check.sh`、`build_scripts/mingw_cross.cmake`。2026-09-28 从架构文档下沉。
+底层机制说明。架构边界见 `../architecture.md`。代码：`CMakeLists.txt`、`backend/CMakeLists.txt`、`algorithm/core/CMakeLists.txt`、`build_scripts/agent_build.ps1`、`build_scripts/package_tauri.ps1`、`build_scripts/toolchain_location.ps1`、`build_scripts/backend_env.mjs`、`sync_pyfiles.ps1`、`setup_python_pybind11.bat`、`pyfile/pydeps.py`、`pywheels/`；Linux 上是 `build_scripts/linux_setup.sh`、`build_scripts/linux_build.sh`、`build_scripts/windows_cross_check.sh`、`build_scripts/mingw_cross.cmake`。
 
 发布包只有 Windows 的，下面各节没有特别说明的都是 Windows 开发机上的做法；Linux 上的做法集中在「在 Linux 上开发」一节。
 
@@ -107,6 +107,6 @@
 
 ## 分支与部署
 
-- `main` 是集成分支。功能在 worktree / 特性分支（`claude/*` 等）上做，完成后以 `--no-ff` 合并回 `main`（提交信息沿用「Merge …（with review fixes）」的写法），然后推 `origin`。
+- `main` 是集成分支。在 worktree / 特性分支开发，按 `../developer_guide.md` 验证后向 `main` 提 PR。
 - 合并后在主仓库重建 dist：用户测试的是主仓库的 `dist\AnimeAn\AnimeAn.exe`，worktree 的构建产物与它隔离。
 - 分支在 worktree 里检出时主仓库不能同名检出，直接 merge 分支引用即可。

@@ -1,6 +1,6 @@
 # 工程文件与导入（project_files）
 
-三级机制。从属于 `../architecture.md`，与它冲突时以它为准。代码：`projectio.*`、`clipreader.*`、`opentoonz_tools/toonz_to_dict.py`、`backend/business/animeanbusiness.cpp` 与 `backend/session/backendsession.cpp`（导入导出）、`algorithm/core/settings.*`。2026-09-28 从架构文档下沉。
+底层机制说明。架构边界见 `../architecture.md`。代码：`projectio.*`、`clipreader.*`、`opentoonz_tools/toonz_to_dict.py`、`backend/business/animeanbusiness.cpp` 与 `backend/session/backendsession.cpp`（导入导出）、`algorithm/core/settings.*`。
 
 ## 数据放哪
 

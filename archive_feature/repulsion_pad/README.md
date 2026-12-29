@@ -9,7 +9,7 @@
 | `repulsion_tool.py` | 原 `pyfile/repulsion_tool.py`：基线斥力场缓存、临时内部层实时预览、保持拓扑的位移写回 |
 | `force_pad.js` | 原 `webui/src/ui/panels2.js` 中的 `createForcePad`：十字坐标 + 单位圆手柄控件 |
 | `QtForcePad/` | 原 `webui/design/components/QtForcePad/`：VibeFrontend 设计稿占位组件声明 |
-| `repulsion_pad.md` | 原 `docs/tools_user_workflow/repulsion_pad.md`：斥力板的用户操作说明 |
+| `repulsion_pad.md` | 斥力板的用户操作说明 |
 
 ## 仍留在主树中的通用机制
 
@@ -33,7 +33,7 @@
 2. 将 `QtForcePad/` 移回 `webui/design/components/QtForcePad/`，并在 `webui/design/ui/scene.json` 中恢复 `forcePadDock` 与 `forcePadPanel` 节点及右侧停靠组。
 3. 将 `force_pad.js` 中的 `createForcePad` 合回 `webui/src/ui/panels2.js`（或直接从同目录导入），并在 `webui/src/ui/app.js` 中恢复 `DOCK_FOR_WINDOW.repulsion_pad = "forcePadDock"` 与 `QtForcePad` 面板工厂。
 4. 在 `backend/session/backendsession.cpp` 的窗口表初始化中恢复 `addWin("repulsion_pad", "Repulsion Pad", ...)`。
-5. 将 `repulsion_pad.md` 移回 `docs/tools_user_workflow/repulsion_pad.md`，并恢复相关文档索引与 `backend/tests/golden/scenarios.mjs` 中的 `repulsion_pad` 场景。
+5. 将 `repulsion_pad.md` 移回 `docs/tools/repulsion_pad.md`，并恢复相关文档索引与 `backend/tests/golden/scenarios.mjs` 中的 `repulsion_pad` 场景。
 6. 如需一并处理上述引导线与斥力基线的交互问题，先决定主画板触发 Auto Mapping 重跑时的基线策略。
 
 精确移除片段可查阅创建本目录的 Git 提交记录。

@@ -1,22 +1,21 @@
-# Auto Mapping 文档（auto_mapping）
+# Auto Mapping 现行代码实现笔记（auto_mapping）
 
-一级语义：本软件核心功能的算法规格、各条管线和映射单元。这里的任何内容，**包括阈值和常量**，都由用户定；Agent 只能列「修改前 / 修改后」提议，拍板后才改（见 `../developer_guide.md`「语义分级」）。用户看到什么在 `../tools_user_workflow/`（一级），承诺在 `../product_features.md`（二级），其余机制在 `../mechanism/`（三级）。
+> **本目录不是锁定规格。** 这里只是阅读和调试 `pyfile/auto_mapping.py` 等模块的数学与实现备忘。常量、阈值和算法都可以按工程与研究需要直接修改或推翻。尤其是 `flow_field_warp.md` 的 H/V 硬分族、`ground_line.md`、`closed_contour.md`、`proxy_rect.md`，都是阶段性实验方案。设计原因和待重构方向见[引导线与流场](../rationale/guide_lines_and_flow.md)。
 
-| 文件 | 内容 | 适用版本 |
-|---|---|---|
-| `auto_mapping_2_spec.md` | 完整规格：记号、五阶段管线、映射的数学性质与定理、曲线重建、区域裁剪、守卫与诊断、数值验证、附加线流场（§11.5）、To 3D 与视平线（§11.6）、已知局限、常量表、代码索引、复现装置 | 2026-09-15；§11.6 措辞、§12.5、§12.7 于 2026-09-28 经用户授权更正 |
-| `point_mapping_newton.md` | 单个点怎么算出来：参考架、正问题 `hv`、阻尼牛顿反解、逐侧标定、恒等性、实测表、裁断链 | 2026-08 解耦重构后，2026-08-25 补注 |
-| `stroke_mapping_pipeline.md` | 笔画这一层：三级离散、自适应采样、四种切断、三种拟合模式、精确裁剪、误差常量 | 2026-08-15；§0 于 2026-09-28 按现行拟合器改写 |
-| `fold_crease_pipeline.md` | 折痕：折缝轨迹的数学、切断点、双向扫描、合并与缝合、锚定发射、不变量 | 2026-08-18；§11 补入 2026-08-19 的角点注入与双空间深度计数 |
-| `topology_severing.md` | 拓扑裁断：无残差的 Child→Third→Main、两半判定、笔画与填充的裁断、贝塞尔桥、闸门 | 2026-08-24 重构，2026-08-25 审查修复 |
-| `flow_field_warp.md` | 附加线：族测地线关键帧模型、帐篷、加权泊松积分、约束外轮廓 | 2026-08-25 |
-| `ground_line.md` | 地线：钉住花纹的线，线上站点约束、轴线让路、延长、闭合轮廓的角点；草稿，待用户拍板；界面用 Choice Line、Free Out Line 产生地线 | 2026-10-30 |
-| `closed_contour.md` | 闭合轮廓：两条轮廓的配对、配对只做一次、由轮廓算出的主画板轴线 | 2026-11-02 |
-| `fold_notes.md` | 折叠气泡：折返点判定、其他折叠的格点判定、常量 | 2026-11-02 |
-| `proxy_rect.md` | 代理矩形：两个矩形的角点对应、损失函数、λ、由纹理轴线带到主画板的轴线和边；未接入界面 | 2026-10-30 |
-| `layer_units.md` | 属性图层与 Auto-Mapping 单元：焦点语义、实时重跑、Advanced Settings、通用机制 | 2026-08-25 |
+操作见 `../tools/auto_mapping.md`，术语见 `../glossary.md`。各篇按写作时的代码记录，旧函数名和实测值需结合文中的版本核对。
 
-不糊合、拓扑裁断、Third 空间、族、约束外轮廓等名词见 `../glossary.md`。
+| 要查什么 | 实现笔记 |
+|---|---|
+| 双轴参考架、五阶段管线、算式、常量、To 3D | `auto_mapping_2_spec.md` |
+| 单点映射、逐侧标定与牛顿反解 | `point_mapping_newton.md` |
+| 笔画采样、切断、拟合与区域裁剪 | `stroke_mapping_pipeline.md` |
+| 折缝扫描与缝合、笔画和填充裁断、桥接 | `fold_crease_pipeline.md`、`topology_severing.md` |
+| 折返点判定和提示气泡 | `fold_notes.md` |
+| 附加线流场与加权泊松积分 | `flow_field_warp.md` |
+| 地线站点约束、轴线让路与延长 | `ground_line.md` |
+| 闭合轮廓配对、主画板轴线生成 | `closed_contour.md` |
+| 代理矩形角点对应与损失函数（未接入界面） | `proxy_rect.md` |
+| 单元焦点、成员层、实时重跑与显示设置 | `layer_units.md` |
 
 归档（不再据此施工）：`../../old_history/auto_mapping_algorithms.md`（AM1 与 AM2 的比较，AM1 已移除）、`../../old_history/fukusato/`（Fukusato MLS 工作流，已退役）。
 

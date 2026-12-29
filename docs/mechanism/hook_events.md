@@ -1,6 +1,6 @@
 # 事件流与声明式界面（hook_events）
 
-三级机制。从属于 `../architecture.md`，与它冲突时以它为准。代码：`openglwidget.cpp`（派发）、`pythonbind/python_bindings.cpp`（绑定与回调注册）、`pyfile/python_hooks.py`（注册表与 `dispatch`）、`backend/session/backendsession.cpp` 与 `backend/business/animeanbusiness.cpp`（菜单 / 设置窗 / 图层右键菜单的构建与选项 JSON 推送）、`webui/src/ui/options.js`（选项面板）。2026-09-28 从架构文档下沉。
+底层机制说明。架构边界见 `../architecture.md`。代码：`openglwidget.cpp`（派发）、`pythonbind/python_bindings.cpp`（绑定与回调注册）、`pyfile/python_hooks.py`（注册表与 `dispatch`）、`backend/session/backendsession.cpp` 与 `backend/business/animeanbusiness.cpp`（菜单 / 设置窗 / 图层右键菜单的构建与选项 JSON 推送）、`webui/src/ui/options.js`（选项面板）。
 
 ## 通信
 

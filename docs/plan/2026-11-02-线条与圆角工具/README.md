@@ -1,10 +1,10 @@
 # 线条与圆角工具
 
-2026-11-02 起。状态：已接进软件（2026-11-03），一级（`../../user-workflow.md`、`../../tools_user_workflow/README.md`、`../../tools_user_workflow/curve.md`、`../../tools_user_workflow/round_corner.md`）与二级（`../../product_features.md`）正式措辞已随 #100 定稿。issue #100。
+2026-11-02 起。状态：已接进软件（2026-11-03），用法（`../../workspace.md`、`../../tools/README.md`、`../../tools/curve.md`、`../../tools/round_corner.md`）已随 #100 定稿。issue #100。
 
 ## 目标
 
-两个画线工具：曲线工具点锚点画平滑曲线，圆角工具把尖角变平滑。先在浏览器 demo 里试手感，用户定下行为后再起草二级承诺和一级工具页，然后接进软件。
+两个画线工具：曲线工具点锚点画平滑曲线，圆角工具把尖角变平滑。先在浏览器 demo 里试手感，用户定下行为后再起草工具说明，然后接进软件。
 
 ## 用户的决定
 
@@ -81,7 +81,7 @@
 
 ## 接进软件（2026-11-03）
 
-用户 2026-11-03 要求把两个工具接进软件、加进 Tools 面板。一级主线与工具页（`../../user-workflow.md`、`../../tools_user_workflow/README.md`、`../../tools_user_workflow/curve.md`、`../../tools_user_workflow/round_corner.md`）和二级承诺（`../../product_features.md`「绘画工具」两条、「图层决定工具」与「图层锁定」两条）初版由 Agent 起草，随后随 #100 定稿。机制（三级）写进 `../../mechanism/painting_tools.md` 和 `../../mechanism/hook_events.md`。
+用户 2026-11-03 要求把两个工具接进软件、加进 Tools 面板。工作区与工具页（`../../workspace.md`、`../../tools/README.md`、`../../tools/curve.md`、`../../tools/round_corner.md`）随 #100 更新。机制写进 `../../mechanism/painting_tools.md` 和 `../../mechanism/hook_events.md`。
 
 **C++ 补的基础函数**（`openglwidget.cpp`，不含工具名）：脚本工具武装时也收 `hover`（带修饰键）；右键按下发 `context`（拖动中带拖动的 id）；光标离开画板发 `leave`。原来只有 Connect 和 Transfer 收 hover，右键在 C++ 里直接丢掉。
 

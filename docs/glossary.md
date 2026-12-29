@@ -1,6 +1,6 @@
 # 名词表（glossary）
 
-统一一级、二级、三级文档、界面文案和代码标识里的中英文名词。写文案、命名、起草文档前先查这里；新术语进这里。2026-09-28 起草，词条从一级草稿和现有算法文档里提出，用户点名加入的词条在说明里注明。
+统一仓库文档、界面文案和代码标识里的中英文名词。新增术语时在这里补充对照。
 
 ## 1. 使用规则
 
@@ -100,9 +100,9 @@
 | 最近端手柄 | nearest-point handle / 红色手柄、`_fold_depth` 的锚 | 现有 | 决定折叠层叠放次序：离它越近越在上。 |
 | 补全拓扑 | Bezier Bridge / `bridge_topology`、Bridge k | 现有 | 用 Third 空间里的三次曲线跨过被裁断的缺口。 |
 | Mapping Area | Mapping Area / `mapping_area`（浅蓝） | 现有 | 油漆桶式圈出的区域：主画板上裁结果，纹理板上筛来源。 |
-| 附加线 | Additional Line / `additional_line`（粉）、`_FlowFieldWarp` | 现有 | 画下的测地线（额外的网格等参线），引导本族纹理的流向；流场加权泊松积分。跨过 H/V 轴线时，被跨过的那半条轴线沿自身滑动，轴线不变形。 |
-| 族 | family（H 族 / V 族） | 现有 | 附加线按走向归族；正交族互不影响。 |
-| 地线 | Ground Line / `ground_line` | 部分现有 | 钉住花纹的线：纹理板上的线按弧长逐点落到主画板的伙伴线上，硬钉；优先于 H/V 轴线和附加线；附加线只引导流向，位置由地线负责。用户 2026-09-30 提出。 |
+| 附加线 | Additional Line / `additional_line` | 现有 | 局部引导花纹顺着线条的弯曲趋势流动。 |
+| 族 | family（H 族 / V 族） | 实验实现 | `_FlowFieldWarp` 按行程划分附加线的方式，局限见 `rationale/guide_lines_and_flow.md`。 |
+| 地线 | Ground Line / `ground_line` | 部分现有 | 沿两板的线按弧长对应钉住花纹位置；通过选线或闭合轮廓设置。 |
 | 闭合轮廓 | Free Out Line / `free_out_line`、`proxy_contour` | 现有 | 两块板各一条的闭合线，配对后同色即同一花纹点，画完就是地线。 |
 | 配对站点 | stations / `pairing` | 现有 | 闭合轮廓上序号对应的采样点；配对一次后固定，Deform 带着走。 |
 | 选线 | Choice Line / `choice_line` | 现有 | 选中一条线，决定它是不是地线。 |
@@ -145,14 +145,10 @@
 | 纹理文件 | `.textureview` | 现有 | 单独保存一页纹理。 |
 | 历史窗 | History | 现有 | 当前板的操作记录，点任意一行跳转。 |
 
-## 7. 开发与文档规则
+## 7. 开发脚本
 
 | 中文名 | 英文名 / 项目标识 | 状态 | 说明 |
 |---|---|---|---|
-| 一级 / 二级 / 三级 | semantic tiers | 现有 | 目的、用户流程、架构、开发指南、Auto Mapping 文档为一级；产品功能为二级；其余机制为三级。见 `developer_guide.md`。 |
-| 待核 | to verify | 现有 | 文档里写不准、等用户确认的标记。 |
-| 〔裁〕 | trim mark | 现有 | 执行中穷尽解法表仍达不到时对二级、三级的最小修改标记。见 `long_time_work/README.md`。 |
-| 解法表 | solution table | 现有 | 卡住时的候选、评分与扫描记录。见 `long_time_work/solution_table.md`。 |
 | 同步脚本 | `sync_pyfiles.ps1` | 现有 | 改 Python 后把脚本同步到每个 exe 旁。 |
 | 构建脚本 | `build_scripts\agent_build.ps1`、`build_scripts\package_tauri.ps1` | 现有 | 改 C++ 后的完整构建与打包。 |
 
