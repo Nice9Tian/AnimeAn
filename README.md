@@ -1,8 +1,8 @@
 # AnimeAn
 
-Documentation lives in `docs/` and is organised in semantic tiers; start with
-`docs/developer_guide.md` (rules) and `docs/README.md` (index by tier). The
-product itself is described in `docs/product_purpose.md`.
+Start with [the documentation index and overview](docs/README.md),
+[architecture boundaries](docs/architecture.md), and the
+[development and verification guide](docs/developer_guide.md).
 
 AnimeAn (**Anime** + **An**notation — structural guide-line annotations on 2D line art) is a Windows desktop application for animation and vector drawing
 experiments. Its interface is a web UI in a Tauri shell; a separate C++ backend

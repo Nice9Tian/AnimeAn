@@ -1,6 +1,6 @@
 # 场显示（field_display）
 
-三级机制：让一批图层隔着一张位移场显示，不改模型。从属于 `../architecture.md`。协议细节在 `backend_protocol.md`，绑定在 `python_binding.md`。Auto Mapping 用它做拖线预览，语义在 `../auto_mapping/layer_units.md`（一级）。
+底层机制说明。架构边界见 `../architecture.md`。本页说明如何让一批图层隔着一张位移场显示，不改模型。协议细节在 `backend_protocol.md`，绑定在 `python_binding.md`。Auto Mapping 用它做拖线预览，实现见 `../auto_mapping/layer_units.md`。
 
 这条链路是通用的：C++ 和网页不认识 Auto Mapping，只认场、作用域和标记。
 

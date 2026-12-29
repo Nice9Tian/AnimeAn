@@ -1,6 +1,6 @@
 # 网页界面和后端的连接
 
-三级机制。从属于 `../architecture.md`，与它冲突时以它为准。代码：`backend/`（后端进程）、`webui/`（网页界面）、`src-tauri/`（桌面外壳）。
+底层机制说明。架构边界见 `../architecture.md`。代码：`backend/`（后端进程）、`webui/`（网页界面）、`src-tauri/`（桌面外壳）。
 
 ## 进程
 

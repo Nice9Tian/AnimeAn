@@ -1,6 +1,6 @@
 # 系统相关的代码（platform）
 
-三级机制。从属于 `../architecture.md`，与它冲突时以它为准。发布对象是 Windows（`../product_purpose.md`）；Linux 是开发用的第二个系统，后端、测试和外壳都能在上面编译运行，没有 Linux 发布包。2026-11-17 起，计划见 `../plan/2026-11-17-Linux开发环境.md`，Linux 上怎么构建见 `build_deploy.md`「在 Linux 上开发」。
+底层机制说明。架构边界见 `../architecture.md`。发布对象是 Windows；Linux 是开发用的第二个系统，后端、测试和外壳都能在上面编译运行，没有 Linux 发布包。2026-11-17 起，计划见 `../plan/2026-11-17-Linux开发环境.md`，Linux 上怎么构建见 `build_deploy.md`「在 Linux 上开发」。
 
 ## 系统调用收在哪
 

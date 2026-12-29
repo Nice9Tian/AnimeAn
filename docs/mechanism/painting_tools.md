@@ -1,6 +1,6 @@
 # 编辑类工具：Arrow、Transfer、Connect、Curve、Round Corner 与颜色（painting_tools）
 
-三级机制。从属于 `../architecture.md`，与它冲突时以它为准；用户看到什么在 `../tools_user_workflow/` 的同名页。代码：`pyfile/edit_tool.py`、`pyfile/transfer_tool.py`、`pyfile/connect_tool.py`、`pyfile/curve_tool.py`、`pyfile/round_corner_tool.py`、`pyfile/tool_colors.py`、`pyfile/palette_box.py`、`pyfile/overlay_stack.py`、`pyfile/viewscale.py`、`pyfile/bezier.py`、`pyfile/board_effects.py`；C++ 侧 `openglwidget.cpp`（控制手柄渲染与命中、handle 事件、拖拽认领）、`algorithm/animemodel.cpp`（`AnimeVectorImageModel::transform`、`replace_stroke_with_pieces`）；网页侧 `webui/src/ui/palette.js`（`createPalette`）、`webui/src/board/effects.ts`（画板动画）。这些工具全是 Python：C++ 只画控制手柄、报交互事件、施加变换。
+底层机制说明。架构边界见 `../architecture.md`；用户看到什么在 `../tools/` 的同名页。代码：`pyfile/edit_tool.py`、`pyfile/transfer_tool.py`、`pyfile/connect_tool.py`、`pyfile/curve_tool.py`、`pyfile/round_corner_tool.py`、`pyfile/tool_colors.py`、`pyfile/palette_box.py`、`pyfile/overlay_stack.py`、`pyfile/viewscale.py`、`pyfile/bezier.py`、`pyfile/board_effects.py`；C++ 侧 `openglwidget.cpp`（控制手柄渲染与命中、handle 事件、拖拽认领）、`algorithm/animemodel.cpp`（`AnimeVectorImageModel::transform`、`replace_stroke_with_pieces`）；网页侧 `webui/src/ui/palette.js`（`createPalette`）、`webui/src/board/effects.ts`（画板动画）。这些工具全是 Python：C++ 只画控制手柄、报交互事件、施加变换。
 
 ## 共用的机制
 

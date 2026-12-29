@@ -1,6 +1,6 @@
 # 窗口与主题（windows_theme）
 
-三级机制。从属于 `../architecture.md`，与它冲突时以它为准。代码：`webui/design/ui/scene.json`、`webui/src/player.ts`、`webui/src/ui/app.js`（`DOCK_FOR_WINDOW`、`updateTextureHome`）、`webui/src/ui/panels2.js`、`webui/src/ui/timeline.js`、`webui/src/ui/panelwindows.js`、`webui/src/relay.ts`、`webui/src/ui/dialoghost.js`、`webui/src/ui/dialogwindow.js`、`webui/src/dialog.ts`、`src-tauri/src/lib.rs`、`backend/session/backendsession.*`（窗口表、视口槽位、`dialogs` 状态）、`theme.*`、`pyfile/window_manager.py`、`pyfile/dialogs.py`。2026-09-28 从架构文档下沉。
+底层机制说明。架构边界见 `../architecture.md`。代码：`webui/design/ui/scene.json`、`webui/src/player.ts`、`webui/src/ui/app.js`（`DOCK_FOR_WINDOW`、`updateTextureHome`）、`webui/src/ui/panels2.js`、`webui/src/ui/timeline.js`、`webui/src/ui/panelwindows.js`、`webui/src/relay.ts`、`webui/src/ui/dialoghost.js`、`webui/src/ui/dialogwindow.js`、`webui/src/dialog.ts`、`src-tauri/src/lib.rs`、`backend/session/backendsession.*`（窗口表、视口槽位、`dialogs` 状态）、`theme.*`、`pyfile/window_manager.py`、`pyfile/dialogs.py`。
 
 ## 窗口层级
 
@@ -36,7 +36,7 @@
 
 ## 对话框窗口
 
-承诺见 `../product_features.md`「画板与工作区」，规则见 `../developer_guide.md`「分工」第二条，计划见 `../plan/2026-11-03-对话框窗口.md`。
+分工见 `../developer_guide.md`「分工」，计划见 `../plan/2026-11-03-对话框窗口.md`。
 
 - 开着哪些对话框是 Python 的（`pyfile/dialogs.py`）：一个栈，从下到上，每项有 `id`、`kind`、`modal` 和该种类的字段，经 `ui.set_dialogs` 交给 C++。C++ 存下来，广播成 `dialogs` 状态，不认识种类。种类：`message`（`title`、`text`、`buttons`）、`canvasSize`（`width`、`height`）、`color`（`value`、`accept`，确认按钮的字）、`settings`（`name`、`layout`，和选项面板同一套控件）、`file`（`mode`、`filters`、`multiple`、`defaultName`）。文字是英文原文，显示时翻译。
 - 谁开：File 菜单的流程在 `pyfile/file_menu.py`（选择框、先探测再问覆盖、矢量导入问缩放、失败提示，再调 `project.*`、`file.import`、`file.texture`），启动时的 Canvas Size 也是它开的；颜色控件点色块发 `dialog.request`，`dialogs.py` 开取色框，选好后按那个控件的选项发回（设置窗里的走 `settings.option`，用哪个方法由 Python 定，网页不指定），设置窗里选的颜色由 Python 重发设置窗的布局，设置窗的色块才显示新颜色；调色板的 + 发 `palette_box` 的 `new:<颜色>`，`palette_box.py` 开 New Color；脚本设置窗由 C++ 把菜单项或图层右键项的名字转给 `dialogs.py`。网页自己不开对话框，调用失败只记日志。例外是「后端意外退出」「连不上后端」两条提示，这时没有 Python 可问。

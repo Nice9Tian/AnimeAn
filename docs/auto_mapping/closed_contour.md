@@ -1,8 +1,8 @@
 # 闭合轮廓（closed_contour）
 
-**状态：** 现有。用户 2026-11-02 授权写入本页。`CORNER_WINDOW` 的取值还没定，在 issue #52 跟踪；其余常量沿用 issue #9 的原型，见第 4 节。
+**状态：** 现有。`CORNER_WINDOW` 的取值还没定，在 issue #52 跟踪；其余常量沿用 issue #9 的原型，见第 4 节。
 
-**回归套件**：`tests/t_line_tools.py`。**代码**：`pyfile/proxy_shape.py`；`pyfile/auto_mapping.py` 的 `proxy_pairing`、`_refresh_proxy_axes`、`run_proxy_contour_tool`；`pyfile/line_tools.py` 的 `_deform`。用法：`../tools_user_workflow/free_out_line.md`。
+**回归套件**：`tests/t_line_tools.py`。**代码**：`pyfile/proxy_shape.py`；`pyfile/auto_mapping.py` 的 `proxy_pairing`、`_refresh_proxy_axes`、`run_proxy_contour_tool`；`pyfile/line_tools.py` 的 `_deform`。用法：`../tools/free_out_line.md`。
 
 ## 1. 语义
 

@@ -1,6 +1,6 @@
 # Agent Instructions
 
-开发规则、语义分级、验证基线与提交流程都在 `docs/developer_guide.md`；本文只保留构建验证的执行说明。
+文档索引见 `docs/README.md`；架构边界、工程约定与验证基线见 `docs/architecture.md` 与 `docs/developer_guide.md`；本文保留构建验证的执行说明。
 
 ## Purpose
 

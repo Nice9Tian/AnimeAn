@@ -1,8 +1,8 @@
 # Tauri 迁移计划
 
-2026-10-30（2026-11-02 回填）。状态：方向已定；用户确认的一级、二级修改已落到本分支，R4 的词条保留（见「文档修改进度」）；真实软件已对接（见「对接真实软件」），WebGL 画板和计算层去 Qt 已完成（见「WebGL 画板」「计算层去 Qt」）；第 5、6、7 步代码已完成并进 `claude/tauri-migration`（Qt 桌面界面已删除，后端不链接任何 Qt 模块）；第 0 步探针（`webui/pen_probe.html`）已做好，真笔对比等用户跑。2026-11-02 验收通过，见「验收结果」；同日用户指示合入 `main`，合入前语义文档交 Argon 交叉审核。
+2026-10-30（2026-11-02 回填）。状态：方向已定；相关文档修改已落到本分支，R4 的词条保留（见「文档修改进度」）；真实软件已对接（见「对接真实软件」），WebGL 画板和计算层去 Qt 已完成（见「WebGL 画板」「计算层去 Qt」）；第 5、6、7 步代码已完成并进迁移分支（Qt 桌面界面已删除，后端不链接任何 Qt 模块）；第 0 步探针（`webui/pen_probe.html`）已做好，真笔对比等用户跑。2026-11-02 验收通过，见「验收结果」；同日用户指示合入 `main`，合入前语义文档交 Argon 交叉审核。
 
-来源：用户要在浏览器里快速调试、亲手试手感，两边界面一致，随后决定「现在定 Tauri」，并在审阅页逐条拍板。
+来源：用户要在浏览器里快速调试、亲手试手感，两边界面一致，随后决定「现在定 Tauri」，并在审阅页逐条确认。
 
 ## 目标
 
@@ -23,7 +23,7 @@
 | VibeFrontend | 界面先等那边完成，再评估是在它基础上打补丁加翻译，还是重写；排版功能将来用来加速开发；Web 导出目标由用户在那边加 | 用户 D2、D4、D6 |
 | 浮动面板 | 独立窗口 | 用户 D3 |
 | Rust | 只做外壳，不写算法 | 用户 D5 |
-| 画板 | `<canvas>`，用 WebGL 绘制，已提交的笔画缓存成位图 | 用户提出 Canvas；绘制方式是三级机制，见下面的实测 |
+| 画板 | `<canvas>`，用 WebGL 绘制，已提交的笔画缓存成位图 | 用户提出 Canvas；绘制方式是底层机制，见下面的实测 |
 | 过渡 | 现有 Qt 版继续可用，直到网页版追平并经用户手测 | 不中断日常使用 |
 
 ## 最终目标与硬约束
@@ -52,7 +52,7 @@ Python 仍然嵌在后端进程里，所以 `pydeps` 的 pip 自装、To 3D 的 
 
 ## 并行开发与合并
 
-迁移在分支 `claude/tauri-migration` 上做，和代理图形（issue #7 及 #8–#12）并行，找合适的时机合并。Qt 文件可以改。
+迁移在迁移分支上做，和代理图形（issue #7 及 #8–#12）并行，找合适的时机合并。Qt 文件可以改。
 
 - **代理图形的 Python 部分直接带过来。** 分支不改 `pyfile/`，`pyfile/proxy_rect.py` 和 `auto_mapping.py` 的改动合进来没有冲突。
 - **定期把 `main` 合进分支。** 这样 `mainwindow.*`、`openglwidget.*`、`algorithm/` 的冲突不会积压到最后。
@@ -117,13 +117,13 @@ Python 仍然嵌在后端进程里，所以 `pydeps` 的 pip 自装、To 3D 的 
    预计 1–1.5 周。完成标志：网页里的图层面板操作的是真模型；浮动面板能拖到第二块屏幕。
 5. **画板引擎和 WebGL 渲染端。** 从 `PaintOpenGLWidget` 抽出采样、交互事件和覆盖层，变成不依赖 Qt 的引擎，输出绘制列表。这是最大的一步。
    预计 3–5 周。完成标志：两块板能画线、擦除、拖轴线、跑 Auto Mapping；录制的钩子消息回放后逐字段一致；同一工程和 Qt 版对比，除抗锯齿外一致。
-   实际结果：代码完成，进了 `claude/tauri-migration`。`openglwidget.*` 与 `backend/board/`（`BoardSurface`、`RecordingDevice`、`inputevent.h`、`cursor.h`、基于 Win32 GDI `GetGlyphOutlineW` 的 `textpath.*`）、`backend/platform/`（`Signal`、`EventLoop`、`Timer`、`ElapsedTimer`）、`backend/net/wsserver.*` 全部改用 `AnimeCore` 与原生实现，后端不再链接任何 Qt 模块；`backend/tests/golden/` 新旧录制对比通过。
+   实际结果：代码完成，进了迁移分支。`openglwidget.*` 与 `backend/board/`（`BoardSurface`、`RecordingDevice`、`inputevent.h`、`cursor.h`、基于 Win32 GDI `GetGlyphOutlineW` 的 `textpath.*`）、`backend/platform/`（`Signal`、`EventLoop`、`Timer`、`ElapsedTimer`）、`backend/net/wsserver.*` 全部改用 `AnimeCore` 与原生实现，后端不再链接任何 Qt 模块；`backend/tests/golden/` 新旧录制对比通过。
 6. **补齐面板。** 按现有长相做菜单、工具、选项、时间轴、调色板、对话框、导入。
-   预计 3.5–5 周。完成标志：按 `../../tools_user_workflow/README.md` 列出的工具页逐页手测通过。
-   实际结果：代码完成，进了 `claude/tauri-migration`。补齐了帧缩略图（`timeline.thumbnails`）、纹理板菜单与脚本按钮（`textureMenus`、`texture.viewButton`）、工具选项内嵌纹理视图与三处归属切换（`texture.setHome`）、图层树拖拽重排（`layer.applyStructure`）、时间轴横竖停靠与 `Settings` 持久化、导入与保存探测；Qt 面板 `.cpp` / `.h` 已全部删除，只留 `childrenpanel/tool_controls/*.json`。
+   预计 3.5–5 周。完成标志：按 `../../tools/README.md` 列出的工具页逐页手测通过。
+   实际结果：代码完成，进了迁移分支。补齐了帧缩略图（`timeline.thumbnails`）、纹理板菜单与脚本按钮（`textureMenus`、`texture.viewButton`）、工具选项内嵌纹理视图与三处归属切换（`texture.setHome`）、图层树拖拽重排（`layer.applyStructure`）、时间轴横竖停靠与 `Settings` 持久化、导入与保存探测；Qt 面板 `.cpp` / `.h` 已全部删除，只留 `childrenpanel/tool_controls/*.json`。
 7. **打包和合并。** Tauri 与后端打成压缩包，在离线的新机器上验证，然后找时机合并进 `main`。
    预计 1 周。完成标志：迁移分支相对 merge-base 的 `pyfile/` 差异为空，`tests/t_*.py` 全过，文档里没有旧术语，R4 已处理。合并和删除 Qt 界面代码都由用户确认。
-   实际结果：第 7 步代码与打包完成，进了 `claude/tauri-migration`。`build_scripts/agent_build.ps1`、`build_scripts/package_tauri.ps1` 与 `build_scripts/toolchain_location.ps1` 编译 `AnimeAnBackend` 与 Tauri 外壳并输出无 Qt 的 `dist\AnimeAn\`；三级机制文档与 `algorithm/core/README.md` 已更新到现状。2026-11-02 用户指示合入 `main`。
+   实际结果：第 7 步代码与打包完成，进了迁移分支。`build_scripts/agent_build.ps1`、`build_scripts/package_tauri.ps1` 与 `build_scripts/toolchain_location.ps1` 编译 `AnimeAnBackend` 与 Tauri 外壳并输出无 Qt 的 `dist\AnimeAn\`；底层机制文档与 `algorithm/core/README.md` 已更新到现状。2026-11-02 用户指示合入 `main`。
 
 ## 对接真实软件
 
@@ -159,7 +159,7 @@ Python 仍然嵌在后端进程里，所以 `pydeps` 的 pip 自装、To 3D 的 
 **真实功能已手测：** 加图层、画线、稳定器、撤销、Mapping 页工具、H Center Line 触发 Python 建 Auto-Mapping 图层、Python 菜单、主题切换。端到端测试 `backend/tests/session_smoke.mjs`、`npm test`、`cargo test`、`tests/t_*.py` 全过，`pyfile/` 相对 `origin/main` 无差异。
 
 **还没做的：** 帧缩略图（后端没有接口）；纹理页的菜单和脚本按钮；工具选项里的内嵌纹理视图（现在是一行提示）；浮动面板还在同一窗口里，没有变成独立窗口（D3）；时间轴的竖向停靠只发了命令，没有实际改布局；真笔、压感和高分屏没测；第 0 步没做。
-（2026-11-02 回填：帧缩略图、纹理页菜单和脚本按钮、工具选项内嵌纹理视图、时间轴竖向停靠、独立面板窗口命令、后端去 Qt 与无 Qt 打包已在第 5、6、7 步完成并进 `claude/tauri-migration`；第 0 步探针 `webui/pen_probe.html` 已做好，真笔对比等用户跑；`main` 没有合并。）
+（2026-11-02 回填：帧缩略图、纹理页菜单和脚本按钮、工具选项内嵌纹理视图、时间轴竖向停靠、独立面板窗口命令、后端去 Qt 与无 Qt 打包已在第 5、6、7 步完成并进迁移分支；第 0 步探针 `webui/pen_probe.html` 已做好，真笔对比等用户跑；`main` 没有合并。）
 
 ## WebGL 画板
 
@@ -264,7 +264,7 @@ Python 仍然嵌在后端进程里，所以 `pydeps` 的 pip 自装、To 3D 的 
 
 **已落到本分支（用户确认）：** A1–A9、P1、W1、G1、G7、T1、F3、R2（去掉「界面外壳可以替换」）、R3。A4 去掉了 VibeFrontend 那一句。G2–G5 按用户要求改成「[缺省]代码完成后填入」。F4 这句本来就不变。
 
-**D3 带来的调整：** 用户选了独立窗口，所以 F1 不需要改：`product_features.md` 第 13 行「浮动的无边框窗口可拉四边改大小」保持原文。
+**D3 带来的调整：** 用户选了独立窗口，所以 F1 不需要改：旧功能清单中「浮动的无边框窗口可拉四边改大小」保持原文。
 
 第二轮确认：A10、P2、W2、F2、R1、R5、R6 也已落到本分支。
 
@@ -293,7 +293,7 @@ Python 仍然嵌在后端进程里，所以 `pydeps` 的 pip 自装、To 3D 的 
 
 ## 验收结果
 
-2026-11-02，集成分支 f7fe7a7，任务记录 `../../long_time_work/2026-11-02-Tauri迁移收尾.md`。
+2026-11-02，集成分支 f7fe7a7，任务记录 `../2026-11-02-Tauri迁移收尾-任务记录.md`。
 
 - 后端不链接任何 Qt 模块：包内 0 个 Qt 文件，`AnimeAnBackend.exe` 的导入表没有 Qt。Qt 只留在三处，都不在产品构建里：`algorithm/core/qtbridge*.h` 和 `tests/core/` 的差分测试（找到 Qt 才编），本目录 `bench/main.cpp` 的绘制基准，`bench/penprobe` 的对比探针。
 - 包拷到别处、PATH 只留 System32：全部模块来自包或系统，`session_smoke` 通过。339 MB。
@@ -309,9 +309,9 @@ Python 仍然嵌在后端进程里，所以 `pydeps` 的 pip 自装、To 3D 的 
 - **计算层去 Qt 改变结果。** 已逐例比较：填充边界由 Clipper2 算出，元素序列和 Qt 不同，区域在容差内；其余结果逐位相同。
 - **长期分支的冲突。** `mainwindow.*`、`openglwidget.*`、`algorithm/` 两边都会改，不定期同步，最后的合并会很难。
 - **接口悄悄走样。** 钩子消息少一个字段，Python 不一定报错，只是行为变了。要靠录制比对发现。
-- **手感要重新调。** 输入路径变了，稳定器和拟合参数可能要调。这些参数改动是三级；Auto Mapping 的常量仍是一级。
+- **手感要重新调。** 输入路径变了，稳定器和拟合参数可能要调。
 - **画板引擎难拆。** `openglwidget.cpp` 有 4424 行，界面和逻辑混在一起，估算的不确定性最大。
-- **独立窗口。** 纹理板不跨窗口搬迁，是这次的〔裁〕之一：它所在的面板变成独立窗口时，框留在主窗口里浮着。
+- **独立窗口。** 纹理板不跨窗口搬迁：它所在的面板变成独立窗口时，框留在主窗口里浮着。
 - **低端显卡没有数据。** 全部绘制数字来自 RTX 3080。
 - **绘制结果不会逐像素相同。** WebGL 和 QPainter 的抗锯齿不同，笔画形状以后端的路径为准。
 - **WebView2 自动更新。** 引擎版本由系统更新，发布时要确认是否随包固定版本。用户 2026-11-02 定为暂不决定，以后再定。

@@ -1,6 +1,6 @@
 # 笔画映射管线：从 Child 纹理到 Main 画面的离散、切断与拟合
 
-适用版本：`pyfile/auto_mapping.py`（Auto Mapping 2），核查基准 HEAD `cdea7d0`（2026-08-15，当时 3026 行）。2026-09-28 补注：文件已增长到万余行，§0 按现行代码改写（用户授权），其余各节的规则未变，函数名仍是稳定检索键。2026-11-03 补注：C++ 一侧的文件名和行号按 Tauri 迁移后的代码（main `cb5e0af`）更新；`auto_mapping.py` 的行号仍是旧基准。
+适用版本：`pyfile/auto_mapping.py`（Auto Mapping 2），核查基准 HEAD `cdea7d0`（2026-08-15，当时 3026 行）。2026-09-28 补注：文件已增长到万余行，§0 按现行代码改写，其余各节的规则未变，函数名仍是稳定检索键。2026-11-03 补注：C++ 一侧的文件名和行号按 Tauri 迁移后的代码（main `cb5e0af`）更新；`auto_mapping.py` 的行号仍是旧基准。
 配套文档：
 
 * `point_mapping_newton.md` —— **单个点**如何被预测（阻尼牛顿反解）。本文不重复。
@@ -16,7 +16,7 @@
 
 > **代码库里不存在“艺术家手写的贝塞尔曲线”；笔画路径是 C++ 在抬笔时拟合出来的线段加三次贝塞尔的混合路径。**
 
-2026-08-18 起 `AnimeVectorLogic::fitStrokePath`（及其实时增量版 `liveFitStrokePath`）取代了旧的盒式平滑加 `quadTo` 中点链：高斯去噪 → 直线段检测 → Schneider 三次拟合 → 尖角处切向断开，参数来自 Draw Setting 的 Stabilizer / Simplify / Corner（机制见 `../mechanism/stroke_fitting.md`，三级）。由此：
+2026-08-18 起 `AnimeVectorLogic::fitStrokePath`（及其实时增量版 `liveFitStrokePath`）取代了旧的盒式平滑加 `quadTo` 中点链：高斯去噪 → 直线段检测 → Schneider 三次拟合 → 尖角处切向断开，参数来自 Draw Setting 的 Stabilizer / Simplify / Corner（机制见 `../mechanism/stroke_fitting.md`）。由此：
 
 * bezier 模式搬运的控制柄是**拟合器产出的三次段**的控制柄，其锚点落在采样点附近而非采样点本身；直线段经共享轮子（`pyfile/bezier.py`）升阶后走同一条路（`_line_cubic`）。拟合器在尖角处发出的切向断开，是曲线模式关节判定的意图信号（见 `fold_crease_pipeline.md` §11 与 `auto_mapping_2_spec.md` §6.2）。
 * `pathCommandsToList` 只发 `move` / `line` / `cubic`，没有 quad 生产者，所以 `_commands_to_subpaths` 里的 quad 分支对现行笔画是死代码。
@@ -87,7 +87,7 @@ flowchart TD
 
 ---
 
-## 2. 离散化：三级，步长各不相同
+## 2. 离散化：三个阶段，步长各不相同
 
 | 级 | 位置 | 公式 | 要点 |
 |---|---|---|---|

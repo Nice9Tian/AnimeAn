@@ -1,6 +1,6 @@
 # 模块与启动（modules）
 
-三级机制。从属于 `../architecture.md`，与它冲突时以它为准。本页是角色边界、启动链、装载顺序和模块清单；2026-09-28 从架构文档下沉，按文件头注释整理。
+底层机制说明。架构边界见 `../architecture.md`。本页是角色边界、启动链、装载顺序和模块清单。
 
 ## 角色
 
@@ -112,7 +112,7 @@ AnimeAnBackend.exe（backend/main.cpp）
 | `pyfile/fill_tool.py` | 填充策略：落在哪层、范围升级、重复点击、跟随线稿层、To Independent Layer |
 | `pyfile/layer_tool_policy.py` | 当前层决定 Tools 页与锁定的工具、填充层上的区域刷 |
 | `pyfile/visibility_tool.py` | 图层可见性开关的策略 |
-| `pyfile/proxy_rect.py` | 代理矩形的角点对应，算出主画板轴线和边；未接入界面，规格（一级）：`../auto_mapping/proxy_rect.md` |
+| `pyfile/proxy_rect.py` | 代理矩形的角点对应，算出主画板轴线和边；未接入界面，实现笔记：`../auto_mapping/proxy_rect.md` |
 | `pyfile/proxy_shape.py` | 自由闭合轮廓的配对和主画板自动轴线（纯函数），算法与常量是提案，见 issue #9 |
 | `pyfile/line_tools.py` | Choice Line 和 Deform：选中轴线、附加线、轮廓线，勾选地线，沿线局部拖动变形 |
 | `pyfile/window_manager.py` | 窗口 / 页策略（`ui.windows` 的调用方） |
@@ -141,7 +141,3 @@ AnimeAnBackend.exe（backend/main.cpp）
 
 - `childrenpanel/tool_controls/*.json` 只在 Python 的选项布局取不到时作兜底（`AnimeanBusiness::loadBuiltInToolLayout`）；`pen.json` / `fill.json` 里的三个固定色块按钮因此只在无 Python 时出现，内容陈旧但无害。改它是改代码资产，本次只记录。
 - 没有 Python 热重载：改脚本后重启程序是唯一支持的方式。
-
-## 待核
-
-（无。`AutoMappingState` 通道（`algorithm/automappingstate.h`，2026-08-31 自动化多 Agent 运行留下的脚手架，`pyfile/` 无调用者）已于 2026-09-28 移除，提交 82175f2；见任务记录 `long_time_work/2026-09-28-文档语义分级重构.md`。）

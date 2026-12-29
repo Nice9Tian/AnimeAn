@@ -1,6 +1,6 @@
 # 拖动时实时显示映射结果（issue #46）
 
-计划本身不是承诺：承诺在 `../../product_features.md`，语义在 `../../tools_user_workflow/auto_mapping.md` 和 `../../auto_mapping/layer_units.md`。
+操作与实现见 `../../tools/auto_mapping.md` 和 `../../auto_mapping/layer_units.md`。
 
 ## 目标
 
@@ -10,7 +10,7 @@
 
 1. 全量预览：流场、正反面、切断都实时；切断边缘允许亚网格级差别；预览不写模型、不进历史；松手跑现有精确管线替换。WebGL 不可用时退回松手重跑。Live Re-render 关掉时没有预览。
 2. 全局层序低频更新：拖动中最多每 200ms 一次，来不及就跳过，松手由精确管线重算。
-3. 分支从 `claude/mapping-tools` 的 `cb87d32` 切出；原 worktree 未提交的改动不带过来，原会话提交后再合并。
+3. 分支从 Mapping 工具分支的 `cb87d32` 切出；原 worktree 未提交的改动不带过来，原会话提交后再合并。
 
 ## 第 1 步测量
 

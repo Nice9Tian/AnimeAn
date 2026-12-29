@@ -1,6 +1,6 @@
 # AnimeAn Python 绑定中文说明
 
-> 三级机制（Python 绑定，中文）。2026-09-28 从仓库根目录 python_bind_chinese_readme.md 移入；「双画板与工具」一节按现行界面改写（原 2026-07 的三段式布局、Changable Layer、顶层 Texture View File 菜单、mapped layer 复用等描述已过时，用户授权直接改）。界面与工作流以一级文档为准：`../user-workflow.md`、`../tools_user_workflow/`。
+> 底层机制说明。架构边界见 `../architecture.md`，界面操作见 `../workspace.md` 和 `../tools/README.md`，事件流见 `hook_events.md`。
 
 本文说明 AnimeAn 当前通过 `pybind11` 暴露给 Python 的能力，以及 ExtraTool 算法开发的适用边界。底层模块名是 `animean_python`，高层封装在 `pythonbind/animemodel.py`。
 
@@ -252,15 +252,15 @@ def activate_example_tool(name="example_tool", property_value="example_tool"):
 
 ## 双画板与工具（现行，2026-09-28 改写）
 
-界面怎么用不在本文：主线见 `../user-workflow.md`，每个工具见 `../tools_user_workflow/`。这里只写脚本能依赖的事实。
+界面怎么用不在本文：主线见 `../workspace.md`，每个工具见 `../tools/`。这里只写脚本能依赖的事实。
 
 - 两个场景：`animean_python.get_scene()` 返回两个信息字典，`sceneName` 分别是 `main_paint_view`（主画板）和 `child_paint_view`（纹理板）；字典里 `scene` 才是模型对象。内嵌全局变量（选择变化时同步）：`model`（活动板）、`main_model`、`child_model`、`active_view`（`"main"` / `"child"`）、`canvas_width/height`、`main_canvas_width/height`、`child_canvas_width/height`。hook 消息带 `"view"`。
-- 主画板是中央区 Drawing 页，只有一个；纹理板是可搬迁的面板（中央 Texture 页、`texture_view` 子控件框、停车位三个家之一），无限画布。将来纹理板有分页栏、每页一个纹理（规划，见 `../product_features.md`）。
+- 主画板是中央区 Drawing 页，只有一个；纹理板是可搬迁的面板（中央 Texture 页、`texture_view` 子控件框、停车位三个家之一），无限画布。将来纹理板有分页栏、每页一个纹理（规划，见 `../workspace.md`）。
 - 纹理板 Setting 菜单：`Changable Timeline`（默认关，关着时时间轴始终指主画板）、`Changable Texture`（默认开，关着时纹理板图案受保护，只有 `register_protected_properties("child", …)` 登记的属性能画）、Background。两个图层面板目标固定（Main / Child）。
 - 视口：滚轮缩放、中键平移、滚动条；屏幕 ↔ 画布换算经 `pyfile/viewscale.py`（`algorithm/viewscale.h` 的镜像）。
 - 撤销：快照制，两块板各一份，全局顺序；脚本改模型后调 `ui.history_commit(label, view)`；交互事件 hook 可置 `message["cancel_history"]`；撤销 / 重做 / 打开文件后派发 `historyrestore`，脚本据此重建缓存。机制见 `history_scriptdata.md`。
 - 文件：File 菜单的 Save / Open 是完整 `.anproj`（两块板加 scriptData）；纹理板的 File 菜单读写 `.textureview`；导入分别进主画板或纹理板。见 `project_files.md`。
-- Auto Mapping 一族（H/V Center Line、Mapping Area、Additional Line、Auto Mapping、视平线、To 3D）全在 `pyfile/auto_mapping.py`；资产不进图层，存 scriptData；输出进 Auto-Mapping 单元（带 `tag="automapping"` 的图层组），单元有焦点时就地重跑。规格是一级文档：`../auto_mapping/`。
+- Auto Mapping 一族（H/V Center Line、Mapping Area、Additional Line、Auto Mapping、视平线、To 3D）全在 `pyfile/auto_mapping.py`；资产不进图层，存 scriptData；输出进 Auto-Mapping 单元（带 `tag="automapping"` 的图层组），单元有焦点时就地重跑。实现笔记见：`../auto_mapping/`。
 
 分工原则不变：C++ 只提供通用机制（场景模型、几何绑定、hook 派发、覆盖层显示、控制手柄事件、声明式界面），工具的属性名、颜色、数据结构、区域探测、裁剪逻辑全部在 Python，改工具不需要重新编译。
 
